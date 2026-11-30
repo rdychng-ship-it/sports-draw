@@ -4,7 +4,7 @@ import Table from './components/Table';
 import UserInputs from './components/UserInputs';
 import { resizeGrid } from './utils/grid';
 import { buildGameLookup } from './utils/groups';
-import { applyDrop } from './utils/schedule';
+import { applyDrop, autoApply } from './utils/schedule';
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -61,6 +61,9 @@ export default function Draw() {
     setCells((prev) => applyDrop(prev, gamesById, row, col, gameId, r_origin, c_origin) ?? prev);
   }
 
+  function automatic() {
+    setCells((prev) => autoApply(prev, gamesById))
+  }
   return (
     <>
       <header><h1>Draw Organizer</h1></header>
@@ -72,6 +75,7 @@ export default function Draw() {
           {groups.map((group) => (
             <Group key={group.id} group={group} gamesById={gamesById} cells={cells} />
           ))}
+          <button type='button' onClick={automatic}>Press</button>
         </section>
         <section>
           <Table cells={cells} gamesById={gamesById} onTeamDrop={handleDrop} />

@@ -59,3 +59,37 @@ export function applyDrop(grid, gamesById, row, col, gameId, r_origin, c_origin)
 
   return next;
 }
+/**
+ * 
+ *  Fills the grid greedily: each unplaced game goes into the first cell where it fits,
+ * working through the time slots from the top and across the courts in each slot.
+ * Games already in the grid stay where they are. Games that fit nowhere are left unplaced.
+ * 
+ * @param {(string|null)[][]} grid - Schedule grid of games
+ * @param {*} gamesById - Display-ready games keyed by id
+ * @returns {(string|null)[][]} A new grid with as many games placed as possible
+ */
+export function autoApply(grid, gamesById) {
+  const placed = new Set(grid.flat());
+  const unplaced = Object.values(gamesById).filter((game) => !placed.has(game.id));
+
+  let working = grid;
+
+  for (const game of unplaced) {
+    let done = false
+
+    for (let row = 1; row < working.length && !done; row++) {
+      for (let col = 1; col < working[row].length; col++) {
+        if(working[row][col] != null) continue;
+
+        const next = applyDrop(working, gamesById, row, col, game.id, null, null);
+        if (next) {
+          working = next;
+          done = true;
+          break;
+        }
+      }
+    }
+  }
+  return working;
+}
