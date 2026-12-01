@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
 import { resizeGrid } from './utils/grid';
 import { buildGameLookup } from './utils/groups';
 import { applyDrop, autoApply } from './utils/schedule';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
-
+import { cellsReducer } from './utils/cellsReducer';
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
 
@@ -41,11 +41,17 @@ export default function Draw() {
 
   // Schedule grid: cells[row][col] holds a game id, or null if empty.
   // +1 column for the time labels.
-  const [cells, setCells] = useState(() => resizeGrid([], ROWS, START_COURTS + 1));
+
+  const [cells, dispatch] = useReducer (
+    cellsReducer,
+    null,
+    () => resizeGrid([], ROWS, START_COURTS + 1)
+  );
+
 
   function handleCourtsChange(n) {
     setCourts(n);
-    setCells((prev) => resizeGrid(prev, ROWS, n + 1));
+    dispatch({type: 'resize', rows: ROWS, cols: n+1})
   }
 
   function handleTimeSlotChange(n) {
@@ -64,11 +70,11 @@ export default function Draw() {
    */
   function handleDrop(row, col, gameId, r_origin, c_origin) {
     // applyDrop returns null when the drop isn't allowed; keeping prev means nothing changes
-    setCells((prev) => applyDrop(prev, gamesById, row, col, gameId, r_origin, c_origin) ?? prev);
+    dispatch({ type: 'drop', gamesById, row, col, gameId, rOrigin: r_origin, cOrigin: c_origin });
   }
 
   function automatic() {
-    setCells((prev) => autoApply(prev, gamesById))
+    dispatch({ type: 'autofill', gamesById });
   }
   return (
     <>
