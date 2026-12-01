@@ -3,7 +3,6 @@ import Group from './components/Group';
 import Table from './components/Table';
 import { resizeGrid } from './utils/grid';
 import { buildGameLookup } from './utils/groups';
-import { applyDrop, autoApply } from './utils/schedule';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
 import { cellsReducer } from './utils/cellsReducer';
 const START_COURTS = 3;
