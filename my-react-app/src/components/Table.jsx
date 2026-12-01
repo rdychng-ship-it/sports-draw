@@ -1,4 +1,5 @@
 import { DRAG_TYPE } from '../utils/groups';
+import { timeSlotDuration } from '../utils/time';
 
 /**
  * Renders the schedule table.
@@ -11,8 +12,8 @@ import { DRAG_TYPE } from '../utils/groups';
  *   Called when a game is dropped on a cell
  * @returns {JSX.Element} The schedule table with court and time labels, where games can be dropped, moved and colour-coded by group
  */
-export default function Table({ cells, gamesById, onTeamDrop }) {
-  const time = 8;
+export default function Table({ cells, gamesById, duration, onTeamDrop }) {
+  let time = '8:00';
 
   return (
     <table>
@@ -22,7 +23,7 @@ export default function Table({ cells, gamesById, onTeamDrop }) {
             {row.map((gameId, j) => {
               const isLabel = i === 0 || j === 0;
               const game = !isLabel && gameId ? gamesById[gameId] : undefined;
-
+              
               return (
                 <td
                   key={j}
@@ -51,7 +52,7 @@ export default function Table({ cells, gamesById, onTeamDrop }) {
                 >
                   {i === 0 && j === 0 ? 'Time'
                     : i === 0 ? `Court ${j}`
-                    : j === 0 ? `${time + i}:00`
+                    : j === 0 ? timeSlotDuration(time, (i - 1) * duration)
                     : game?.label ?? ''}
                 </td>
               );

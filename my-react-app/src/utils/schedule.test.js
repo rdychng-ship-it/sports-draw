@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyDrop, hasClash } from './schedule';
+import { applyDrop, autoApply, hasClash } from './schedule';
 import { buildGameLookup } from './groups';
 import { resizeGrid } from './grid';
 
@@ -135,5 +135,66 @@ describe('applyDrop: moving between cells', () => {
     const grid = place(emptyGrid(), [1, 1, IRON_BRONZE], [1, 2, MOO_ROAR], [2, 1, MEOW_ROAR]);
     // Iron v Bronze onto Meow v Roar → Meow v Roar returns to row 1, where Roar already plays
     expect(applyDrop(grid, gamesById, 2, 1, IRON_BRONZE, 1, 1)).toBeNull();
+  });
+});
+
+describe('autoApply', () => {
+  // All game ids from the sample data: 6 from Group A + 1 from Group B
+  const allGameIds = Object.keys(gamesById);
+
+  // Bigger than emptyGrid(), so there's definitely room for every game
+  const roomyGrid = () => resizeGrid([], 10, 4); // 9 time slots, 3 courts
+
+  /** Every game id placed in the grid (ignores empty cells) */
+  const placedIds = (grid) => grid.flat().filter((id) => id !== null);
+
+  /** True if any game cell clashes with another in its row */
+  const anyClash = (grid) =>
+    grid.some((row, i) => row.some((_, j) => i > 0 && j > 0 && hasClash(grid, gamesById, i, j)));
+
+  it('places every game when there is enough room', () => {
+    const grid = autoApply(roomyGrid(), gamesById);
+    expect(placedIds(grid).sort()).toEqual([...allGameIds].sort());
+  });
+
+  it('never puts a team in two games in the same time slot', () => {
+    expect(anyClash(autoApply(roomyGrid(), gamesById))).toBe(false);
+  });
+
+  it('places each game only once', () => {
+    const ids = placedIds(autoApply(roomyGrid(), gamesById));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('leaves the label row and time column empty', () => {
+    const grid = autoApply(roomyGrid(), gamesById);
+    expect(grid[0].every((cell) => cell === null)).toBe(true);
+    expect(grid.every((row) => row[0] === null)).toBe(true);
+  });
+
+  it('keeps games that were already placed by hand', () => {
+    const start = roomyGrid();
+    start[5][2] = MEOW_WOOF;
+    const grid = autoApply(start, gamesById);
+    expect(grid[5][2]).toBe(MEOW_WOOF);
+    expect(placedIds(grid).filter((id) => id === MEOW_WOOF)).toHaveLength(1);
+  });
+
+  it('leaves games unplaced when there is not enough room', () => {
+    const tiny = resizeGrid([], 2, 2); // 1 time slot, 1 court → room for 1 game
+    const grid = autoApply(tiny, gamesById);
+    expect(placedIds(grid)).toHaveLength(1);
+    expect(anyClash(grid)).toBe(false);
+  });
+
+  it('does not change the grid it was given', () => {
+    const start = roomyGrid();
+    autoApply(start, gamesById);
+    expect(placedIds(start)).toHaveLength(0);
+  });
+
+  it('does nothing when every game is already placed', () => {
+    const full = autoApply(roomyGrid(), gamesById);
+    expect(autoApply(full, gamesById)).toEqual(full);
   });
 });

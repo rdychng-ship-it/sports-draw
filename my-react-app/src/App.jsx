@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
-import UserInputs from './components/UserInputs';
 import { resizeGrid } from './utils/grid';
 import { buildGameLookup } from './utils/groups';
 import { applyDrop, autoApply } from './utils/schedule';
+import {CourtSize, TimeSlotDuration} from './components/UserInputs';
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -37,6 +37,8 @@ export default function Draw() {
 
   const [courts, setCourts] = useState(START_COURTS);
 
+  const [timeSlot, setTimeSlot] = useState('40');
+
   // Schedule grid: cells[row][col] holds a game id, or null if empty.
   // +1 column for the time labels.
   const [cells, setCells] = useState(() => resizeGrid([], ROWS, START_COURTS + 1));
@@ -44,6 +46,10 @@ export default function Draw() {
   function handleCourtsChange(n) {
     setCourts(n);
     setCells((prev) => resizeGrid(prev, ROWS, n + 1));
+  }
+
+  function handleTimeSlotChange(n) {
+    setTimeSlot(n)
   }
 
   /**
@@ -70,7 +76,8 @@ export default function Draw() {
 
       <main>
         <section>
-          <UserInputs courts={courts} onCourtsChange={handleCourtsChange} />
+          <CourtSize courts={courts} onCourtsChange={handleCourtsChange} />
+          <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
 
           {groups.map((group) => (
             <Group key={group.id} group={group} gamesById={gamesById} cells={cells} />
@@ -78,7 +85,7 @@ export default function Draw() {
           <button type='button' onClick={automatic}>Press</button>
         </section>
         <section>
-          <Table cells={cells} gamesById={gamesById} onTeamDrop={handleDrop} />
+          <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} />
         </section>
       </main>
     </>

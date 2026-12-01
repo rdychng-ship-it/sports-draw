@@ -8,7 +8,7 @@ import { useState } from 'react';
  * @param {(n: number) => void} props.onCourtsChange - Called with a valid new court count
  * @returns {JSX.Element} A labelled number input
  */
-export default function UserInputs({ courts, onCourtsChange }) {
+export function CourtSize({ courts, onCourtsChange }) {
   // What's in the box right now; can be empty or invalid while typing
   const [text, setText] = useState(String(courts));
 
@@ -35,4 +35,38 @@ export default function UserInputs({ courts, onCourtsChange }) {
       />
     </div>
   );
+}
+
+/**
+ * Number Input for time slotduration
+ * 
+ * @param {Object} props
+ * @param {number} props.duration - current duration for time slots
+ * @param {(n: number) => void} props.onCourtChange - Called with a valid new time slot duration
+ * @returns {JSX.Element} A labelled number input
+ */
+export function TimeSlotDuration({newDuration, onDurationChange}) {
+  const[duration, setSlot] = useState(String(newDuration))
+
+  function handleChange(e) {
+    const value = e.target.value;
+    setSlot(value);
+
+    const n = Number(value); 
+    onDurationChange(n)
+  }
+
+  return(
+    <div>
+      <label htmlFor='durations'>Time Slots</label>
+      <input 
+        id='durations'
+        type='number'
+        min='20'
+        max='120'
+        value={duration}
+        onChange={handleChange}
+      />
+    </div>
+  )
 }
