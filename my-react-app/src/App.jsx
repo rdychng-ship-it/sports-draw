@@ -1,10 +1,10 @@
 import { useReducer, useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
-import { resizeGrid } from './utils/grid';
-import { buildGameLookup } from './utils/groups';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
-import { cellsReducer } from './utils/cellsReducer';
+import { buildGameLookup } from './utils/groups';
+import { cellsReducer, initialCells } from './utils/cellsReducer';
+
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
 
@@ -34,20 +34,22 @@ export default function Draw() {
   // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
   const gamesById = buildGameLookup(groups, teams);
 
-  const [courts, setCourts] = useState(START_COURTS);
 
+  // States
+  const [courts, setCourts] = useState(START_COURTS);
   const [timeSlot, setTimeSlot] = useState('40');
 
-  // Schedule grid: cells[row][col] holds a game id, or null if empty.
-  // +1 column for the time labels.
-
-  const [cells, dispatch] = useReducer (
+  // Grid plus undo/redo history ({ past, present, future }), updated only via dispatch
+  const [history, dispatch] = useReducer (
     cellsReducer,
     null,
-    () => resizeGrid([], ROWS, START_COURTS + 1)
+    () => initialCells(ROWS, START_COURTS + 1)
   );
 
+  const cells = history.present;
 
+
+  // Handles user Inputs
   function handleCourtsChange(n) {
     setCourts(n);
     dispatch({type: 'resize', rows: ROWS, cols: n+1})
@@ -90,6 +92,12 @@ export default function Draw() {
           <button type='button' onClick={automatic}>Press</button>
         </section>
         <section>
+          <button type="button" onClick={() => dispatch({ type: 'undo' })} disabled={history.past.length === 0}>
+            Undo
+          </button>
+          <button type="button" onClick={() => dispatch({ type: 'redo' })} disabled={history.future.length === 0}>
+            Redo
+          </button>
           <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} />
         </section>
       </main>
