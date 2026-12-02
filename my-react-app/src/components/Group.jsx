@@ -10,13 +10,14 @@ import { DRAG_TYPE } from '../utils/groups';
  * @param {(string|null)[][]} props.cells - The schedule grid of game ids, used to hide placed games
  * @returns {JSX.Element} The group's heading and a list of draggable, colour-coded games
  */
-export default function Group({ group, gamesById, cells }) {
+export default function Group({ group, groupId, gamesById, cells, }) {
   // Games already in the table are hidden from the list
   const placed = new Set(cells.flat());
   const games = Object.values(gamesById).filter(
-    (game) => game.groupId === group.id && !placed.has(game.id)
+    (game) => game.groupId === groupId || groupId === null && !placed.has(game.id)
   );
 
+  
   return (
     <div>
       <h2>Group {group.name}</h2>

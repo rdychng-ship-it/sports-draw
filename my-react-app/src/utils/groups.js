@@ -57,3 +57,7 @@ export function buildGameLookup(groups, teams) {
   }
   return lookup;
 }
+
+export function buildTeamLookup() {
+  
+}

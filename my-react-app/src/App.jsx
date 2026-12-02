@@ -4,6 +4,7 @@ import Table from './components/Table';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
 import { buildGameLookup } from './utils/groups';
 import { cellsReducer, initialCells } from './utils/cellsReducer';
+import { GroupButtons } from './components/GroupButtons';
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -36,6 +37,7 @@ export default function Draw() {
 
 
   // States
+  const [selectedGroupId, setSelectedGroupId] = useState('g1')
   const [courts, setCourts] = useState(START_COURTS);
   const [timeSlot, setTimeSlot] = useState('40');
 
@@ -59,21 +61,14 @@ export default function Draw() {
     setTimeSlot(n)
   }
 
-  /**
-   * Places a game in a cell, swapping with any game already there.
-   * Does nothing if the drop would put a team in two games in the same time slot.
-   *
-   * @param {number} row - Target row
-   * @param {number} col - Target column
-   * @param {string} gameId - Id of the game being dropped, e.g. "g1-meow-woof"
-   * @param {number|null} r_origin - Row it came from, or null if dragged from the list
-   * @param {number|null} c_origin - Column it came from, or null if dragged from the list
-   */
   function handleDrop(row, col, gameId, r_origin, c_origin) {
     // applyDrop returns null when the drop isn't allowed; keeping prev means nothing changes
     dispatch({ type: 'drop', gamesById, row, col, gameId, rOrigin: r_origin, cOrigin: c_origin });
   }
 
+  function handleSelectedGroupID(n) {
+    setSelectedGroupId(n)
+  }
   function automatic() {
     dispatch({ type: 'autofill', gamesById });
   }
@@ -86,11 +81,13 @@ export default function Draw() {
           <CourtSize courts={courts} onCourtsChange={handleCourtsChange} />
           <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
 
-          {groups.map((group) => (
-            <Group key={group.id} group={group} gamesById={gamesById} cells={cells} />
-          ))}
+          <GroupButtons groups={groups} selectedGroup={selectedGroupId} onSelectGroup={handleSelectedGroupID} />
+
+          <Group group={groups} groupId={selectedGroupId} gamesById={gamesById} cells={cells} onButtonClick={handleSelectedGroupID} />
+
           <button type='button' onClick={automatic}>Press</button>
         </section>
+
         <section>
           <button type="button" onClick={() => dispatch({ type: 'undo' })} disabled={history.past.length === 0}>
             Undo
@@ -100,6 +97,7 @@ export default function Draw() {
           </button>
           <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} />
         </section>
+        
       </main>
     </>
   );
