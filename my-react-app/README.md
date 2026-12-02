@@ -1,19 +1,49 @@
-# React + Vite
+# Draw Organiser
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![CI](https://github.com/rdychng-ship-it/sports-draw/actions/workflows/ci.yml/badge.svg)
 
-Currently, two official plugins are available:
+A drag-and-drop tournament scheduler for local organisers. It generates round-robin
+games for each group and lets you place them onto a court and time-slot grid —
+without double-booking a team.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> 🚧 Work in progress
 
-## React Compiler
+## Features
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Round-robin generation:** every game in each group is created automatically
+- **Drag and drop:** place, move and swap games between courts and time slots
+- **Clash prevention:** a team can't be scheduled twice in the same time slot
+- **Autofill:** fills the grid with a greedy algorithm, keeping games you placed by hand
+- **Undo and redo** for schedule changes
+- **Configurable** number of courts and slot length
+- Games colour-coded by group
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Tech
 
-## Expanding the ESLint configuration
+React · JavaScript · Vite · Vitest · GitHub Actions
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Getting started
+
+```bash
+cd my-react-app
+npm install
+npm run dev        # start the app
+npm test           # run tests in watch mode
+```
+
+## Project structure
+
+```
+my-react-app/src/
+  App.jsx          # main component; owns schedule state
+  components/      # Group (game lists), Table (schedule grid), inputs
+  utils/           # pure, tested logic: game generation, clash rules,
+                   # autofill, grid resizing, time labels, reducer
+```
+
+## Roadmap
+
+- Add and edit teams and groups in the app
+- Save schedules (localStorage, then a database) and share links
+- Export to Excel / PDF
+- Per-team schedule view
