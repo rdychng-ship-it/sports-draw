@@ -10,8 +10,8 @@ const teams = [
   { id: 'bronze', name: 'Bronze' },
 ];
 const groups = [
-  { id: 'g1', name: 'A', color: 'red', teamsID: ['meow', 'woof', 'moo', 'roar'] },
-  { id: 'g2', name: 'B', color: 'blue', teamsID: ['iron', 'bronze'] },
+  { id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar'] },
+  { id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze'] },
 ];
 
 describe('createGames', () => {
@@ -74,7 +74,7 @@ describe('buildGameLookup', () => {
 
   it('shows "Unknown" for a team that does not exist', () => {
     const lookup = buildGameLookup(
-      [{ id: 'g1', name: 'A', color: 'red', teamsID: ['meow', 'ghost'] }],
+      [{ id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'ghost'] }],
       teams
     );
     expect(lookup['g1-meow-ghost'].label).toBe('Meow vs Unknown');

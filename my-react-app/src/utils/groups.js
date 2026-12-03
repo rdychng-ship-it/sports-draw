@@ -28,6 +28,7 @@ export function createGames(teamIds, groupId) {
   return games;
 }
 
+
 /**
  * Builds a lookup of every game, keyed by game id, with everything needed to display it.
  *
@@ -42,12 +43,12 @@ export function createGames(teamIds, groupId) {
  */
 export function buildGameLookup(groups, teams) {
   // Team id → team, so names can be found without searching
-  const teamsById = Object.fromEntries(teams.map((team) => [team.id, team]));
+  const teamsById = buildTeamLookup(teams)
   const name = (id) => teamsById[id]?.name ?? 'Unknown';
 
   const lookup = {};
   for (const group of groups) {
-    for (const game of createGames(group.teamsID, group.id)) {
+    for (const game of createGames(group.teamsId, group.id)) {
       lookup[game.id] = {
         ...game,
         label: `${name(game.teamA)} vs ${name(game.teamB)}`,
@@ -58,6 +59,25 @@ export function buildGameLookup(groups, teams) {
   return lookup;
 }
 
-export function buildTeamLookup() {
-  
+/**
+ * Builds a dictionary of teams keyed by id, so a team can be found without searching.
+ * 
+ * @param {{id: string, name: string}[]} teams - Builds a lookup of every team by team id 
+ * @returns {Object<string, {id: string, name: string}} teams keyed by id
+ */
+export function buildTeamLookup(teams){
+  return Object.fromEntries(teams.map((team) => [team.id, team]));
+}
+
+/**
+ * Gets the teams to list for a group, each copied with the group's colour.
+ * With no group (the "All" view), returns every team, without a colour.
+ * 
+ * @param {{ id: string, name: string, color: string, teamsID: string[] }[]} group - The selected group, or undefined for all teams
+ * @param {Object<string, {id: string, name: string}} teamsById - Teams Keyed by Id
+ * @returns {{ id: string, name: string, color?: string }[]} The teams to display
+ */
+export function getGroupTeams(group, teamsById) {
+  if (group !== undefined) return group.teamsId.map((id) => teamsById[id]).filter(Boolean).map((team) => ({...team, color:group.color}));
+  return Object.values(teamsById);
 }

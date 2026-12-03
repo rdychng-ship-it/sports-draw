@@ -3,7 +3,7 @@ import { cellsReducer, initialCells } from './cellsReducer';
 import { buildGameLookup } from './groups';
 
 const teams = ['meow', 'woof', 'moo', 'roar'].map((id) => ({ id, name: id }));
-const groups = [{ id: 'g1', name: 'A', color: 'red', teamsID: ['meow', 'woof', 'moo', 'roar'] }];
+const groups = [{ id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar'] }];
 const gamesById = buildGameLookup(groups, teams);
 
 /** A drop from the list onto a cell */

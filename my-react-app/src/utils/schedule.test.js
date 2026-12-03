@@ -5,8 +5,8 @@ import { resizeGrid } from './grid';
 
 const teams = ['meow', 'woof', 'moo', 'roar', 'iron', 'bronze'].map((id) => ({ id, name: id }));
 const groups = [
-  { id: 'g1', name: 'A', color: 'red', teamsID: ['meow', 'woof', 'moo', 'roar'] },
-  { id: 'g2', name: 'B', color: 'blue', teamsID: ['iron', 'bronze'] },
+  { id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar'] },
+  { id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze'] },
 ];
 const gamesById = buildGameLookup(groups, teams);
 

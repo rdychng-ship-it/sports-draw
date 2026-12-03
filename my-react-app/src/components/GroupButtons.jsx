@@ -13,10 +13,23 @@ export function GroupButtons({groups, onSelectGroup}) {
                     All
             </button>
             {groups.map((group) => (
-                <button type='button' onClick={() => onSelectGroup(group.id)}>
+                <button key={group.id} type='button' onClick={() => onSelectGroup(group.id)}>
                     {`group ${group.name}`}
                 </button>
             ))}
+        </div>
+    )
+}
+
+export function ListViewButtons({onToggle}) {
+    return (
+        <div>
+            <button type="button" onClick={() => onToggle('games')}>
+                Games
+            </button>
+            <button type="button" onClick={() => onToggle('teams')}>
+                Teams
+            </button>
         </div>
     )
 }

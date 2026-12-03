@@ -16,7 +16,9 @@ without double-booking a team.
 - **Autofill:** fills the grid with a greedy algorithm, keeping games you placed by hand
 - **Undo and redo** for schedule changes
 - **Configurable** number of courts and slot length
+- **Group views:** filter by group and switch between its games and its teams
 - Games colour-coded by group
+
 
 ## Tech
 

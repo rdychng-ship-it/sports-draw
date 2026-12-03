@@ -2,9 +2,9 @@ import { useReducer, useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
-import { buildGameLookup } from './utils/groups';
+import { buildGameLookup, buildTeamLookup, getGroupTeams } from './utils/groups';
 import { cellsReducer, initialCells } from './utils/cellsReducer';
-import { GroupButtons } from './components/GroupButtons';
+import { GroupButtons, ListViewButtons } from './components/GroupButtons';
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -17,6 +17,7 @@ const ROWS = 10; // 1 header row + 9 time slots
  */
 export default function Draw() {
 
+
   const teams = [
     {id: 'meow', name: 'Meow'},
     {id: 'woof', name: 'Woof'},
@@ -28,18 +29,20 @@ export default function Draw() {
     {id: 'copper', name: 'Copper'}
   ]
   const groups = [
-    {id: 'g1', name: 'A', color: 'red', teamsID: ['meow', 'woof', 'moo', 'roar']},
-    {id: 'g2', name: 'B', color: 'blue', teamsID: ['iron', 'bronze', 'silver', 'copper']}
+    {id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar']},
+    {id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze', 'silver', 'copper']}
   ]
 
   // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
+  const teamsById = buildTeamLookup(teams); 
   const gamesById = buildGameLookup(groups, teams);
 
-
   // States
-  const [selectedGroupId, setSelectedGroupId] = useState('g1')
+  const [listView, setListView] = useState('games');
+  const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [courts, setCourts] = useState(START_COURTS);
   const [timeSlot, setTimeSlot] = useState('40');
+
 
   // Grid plus undo/redo history ({ past, present, future }), updated only via dispatch
   const [history, dispatch] = useReducer (
@@ -62,13 +65,17 @@ export default function Draw() {
   }
 
   function handleDrop(row, col, gameId, r_origin, c_origin) {
-    // applyDrop returns null when the drop isn't allowed; keeping prev means nothing changes
     dispatch({ type: 'drop', gamesById, row, col, gameId, rOrigin: r_origin, cOrigin: c_origin });
   }
 
-  function handleSelectedGroupID(n) {
+  function handleSelectedGroupId(n) {
     setSelectedGroupId(n)
   }
+
+  function handleListView(n) {
+    setListView(n)
+  }
+
   function automatic() {
     dispatch({ type: 'autofill', gamesById });
   }
@@ -81,9 +88,11 @@ export default function Draw() {
           <CourtSize courts={courts} onCourtsChange={handleCourtsChange} />
           <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
 
-          <GroupButtons groups={groups} selectedGroup={selectedGroupId} onSelectGroup={handleSelectedGroupID} />
+          <GroupButtons groups={groups} selectedGroup={selectedGroupId} onSelectGroup={handleSelectedGroupId} />
 
-          <Group group={groups} groupId={selectedGroupId} gamesById={gamesById} cells={cells} onButtonClick={handleSelectedGroupID} />
+          <ListViewButtons onToggle={handleListView}/>
+
+          <Group groups={groups} selectedGroupId={selectedGroupId} getGroupTeams={getGroupTeams} listView={listView} gamesById={gamesById} cells={cells}/>
 
           <button type='button' onClick={automatic}>Press</button>
         </section>
