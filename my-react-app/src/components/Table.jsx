@@ -16,7 +16,7 @@ export default function Table({ cells, gamesById, duration, onTeamDrop }) {
   let time = '8:00';
 
   return (
-    <table>
+    <table className="w-full border-collapse bg-white text-sm">
       <tbody>
         {cells.map((row, i) => (
           <tr key={i}>
@@ -27,7 +27,9 @@ export default function Table({ cells, gamesById, duration, onTeamDrop }) {
               return (
                 <td
                   key={j}
-                  className={game ? 'game-cell' : undefined}
+                  className={`border border-gray-300 px-3 py-2 text-center ${
+                    isLabel ? 'bg-gray-100 font-semibold text-gray-700' : ''
+                  } ${game ? 'cursor-grab font-medium text-white active:cursor-grabbing' : ''}`}
                   style={game ? { backgroundColor: game.color } : undefined}
                   // Only cells holding a game can be dragged
                   draggable={!isLabel && gameId !== null}

@@ -2,9 +2,10 @@ import { useReducer, useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
-import { buildGameLookup, buildTeamLookup, getGroupTeams } from './utils/groups';
+import { buildGameLookup, buildTeamLookup } from './utils/groups';
 import { cellsReducer, initialCells } from './utils/cellsReducer';
 import { GroupButtons, ListViewButtons } from './components/GroupButtons';
+import Button from './components/Button';
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -18,7 +19,7 @@ const ROWS = 10; // 1 header row + 9 time slots
 export default function Draw() {
 
 
-  const teams = [
+  const initial_teams = [
     {id: 'meow', name: 'Meow'},
     {id: 'woof', name: 'Woof'},
     {id: 'moo', name: 'Moo'},
@@ -28,20 +29,25 @@ export default function Draw() {
     {id: 'silver', name: 'Silver'},
     {id: 'copper', name: 'Copper'}
   ]
-  const groups = [
+  const initial_groups = [
     {id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar']},
     {id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze', 'silver', 'copper']}
   ]
 
-  // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
-  const teamsById = buildTeamLookup(teams); 
-  const gamesById = buildGameLookup(groups, teams);
-
   // States
+  
   const [listView, setListView] = useState('games');
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [courts, setCourts] = useState(START_COURTS);
   const [timeSlot, setTimeSlot] = useState('40');
+  const [teams] = useState(initial_teams);   // add setTeams back when teams become editable
+  const [groups] = useState(initial_groups); // add setGroups back when groups become editable
+  
+  // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
+  const teamsById = buildTeamLookup(teams); 
+  const gamesById = buildGameLookup(groups, teams);
+
+
 
 
   // Grid plus undo/redo history ({ past, present, future }), updated only via dispatch
@@ -80,34 +86,39 @@ export default function Draw() {
     dispatch({ type: 'autofill', gamesById });
   }
   return (
-    <>
-      <header><h1>Draw Organizer</h1></header>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <header className="border-b border-gray-200 bg-white px-6 py-4">
+        <h1 className="text-2xl font-bold">Draw Organiser</h1>
+      </header>
 
-      <main>
-        <section>
-          <CourtSize courts={courts} onCourtsChange={handleCourtsChange} />
-          <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
+      <main className="grid grid-cols-[280px_1fr] items-start gap-6 p-6">
+        {/* Sidebar: settings, group/view choice and the game or team list */}
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4">
+            <CourtSize courts={courts} onCourtsChange={handleCourtsChange} />
+            <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
+          </div>
 
           <GroupButtons groups={groups} selectedGroup={selectedGroupId} onSelectGroup={handleSelectedGroupId} />
+          <ListViewButtons listView={listView} onToggle={handleListView} />
 
-          <ListViewButtons onToggle={handleListView}/>
-
-          <Group groups={groups} selectedGroupId={selectedGroupId} getGroupTeams={getGroupTeams} listView={listView} gamesById={gamesById} cells={cells}/>
-
-          <button type='button' onClick={automatic}>Press</button>
+          <Group groups={groups} selectedGroupId={selectedGroupId} listView={listView} gamesById={gamesById} teamsById={teamsById} cells={cells} />
         </section>
 
-        <section>
-          <button type="button" onClick={() => dispatch({ type: 'undo' })} disabled={history.past.length === 0}>
-            Undo
-          </button>
-          <button type="button" onClick={() => dispatch({ type: 'redo' })} disabled={history.future.length === 0}>
-            Redo
-          </button>
+        {/* Schedule: actions and the grid */}
+        <section className="flex flex-col gap-3">
+          <div className="flex gap-2">
+            <Button onClick={automatic}>Autofill</Button>
+            <Button onClick={() => dispatch({ type: 'undo' })} disabled={history.past.length === 0}>
+              Undo
+            </Button>
+            <Button onClick={() => dispatch({ type: 'redo' })} disabled={history.future.length === 0}>
+              Redo
+            </Button>
+          </div>
           <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} />
         </section>
-        
       </main>
-    </>
+    </div>
   );
 }

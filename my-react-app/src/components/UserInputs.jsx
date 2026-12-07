@@ -23,8 +23,8 @@ export function CourtSize({ courts, onCourtsChange }) {
   }
 
   return (
-    <div>
-      <label htmlFor="courts">Courts</label>
+    <div className="flex flex-col gap-1">
+      <label htmlFor="courts" className="text-sm font-medium text-gray-600">Courts</label>
       <input
         id="courts"
         type="number"
@@ -32,6 +32,7 @@ export function CourtSize({ courts, onCourtsChange }) {
         max="20"
         value={text}
         onChange={handleChange}
+        className="w-full rounded border border-gray-300 bg-white px-2 py-1 focus:outline-2 focus:outline-gray-800"
       />
     </div>
   );
@@ -57,8 +58,8 @@ export function TimeSlotDuration({newDuration, onDurationChange}) {
   }
 
   return(
-    <div>
-      <label htmlFor='durations'>Time Slots</label>
+    <div className="flex flex-col gap-1">
+      <label htmlFor='durations' className="text-sm font-medium text-gray-600">Slot length (min)</label>
       <input 
         id='durations'
         type='number'
@@ -66,6 +67,7 @@ export function TimeSlotDuration({newDuration, onDurationChange}) {
         max='120'
         value={duration}
         onChange={handleChange}
+        className="w-full rounded border border-gray-300 bg-white px-2 py-1 focus:outline-2 focus:outline-gray-800"
       />
     </div>
   )

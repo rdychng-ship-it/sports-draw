@@ -1,10 +1,11 @@
-import { DRAG_TYPE, teamsById } from '../utils/groups';
+import { DRAG_TYPE, getGroupTeams } from '../utils/groups';
+
 /**
  * Lists the selected group's unplaced games or its teams
  * (every group's, when no group is selected).
  *
  * @param {Object} props
- * @param {{ id: string, name: string, color: string, teamsID: string[] }[]} props.groups - All groups
+ * @param {{ id: string, name: string, color: string, teamsId: string[] }[]} props.groups - All groups
  * @param {string|null} props.selectedGroupId - Id of the selected group, or null for all groups
  * @param {'games'|'teams'} props.listView - Which list to show
  * @param {Object<string, { id: string, groupId: string, label: string, color: string }>} props.gamesById
@@ -13,36 +14,45 @@ import { DRAG_TYPE, teamsById } from '../utils/groups';
  * @param {(string|null)[][]} props.cells - The schedule grid of game ids, used to hide placed games
  * @returns {JSX.Element} A heading and either the team list or the draggable game list
  */
-export default function Group({ groups, selectedGroupId, getGroupTeams, listView, gamesById, cells, }) {
-  const selectedGroup = groups.find((group) => group.id == selectedGroupId);
+export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells }) {
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId);
+
   // Games already in the table are hidden from the list
   const placed = new Set(cells.flat());
   const games = Object.values(gamesById).filter(
-    (game) => (game.groupId === selectedGroupId || selectedGroupId  === null) && !placed.has(game.id)
+    (game) => (selectedGroupId === null || game.groupId === selectedGroupId) && !placed.has(game.id)
   );
   const groupTeams = getGroupTeams(selectedGroup, teamsById);
 
   return (
-    <div>
-      <h2>Group</h2>
+    <div className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">
+        {selectedGroup ? `Group ${selectedGroup.name}` : 'All groups'}
+      </h2>
+
       {listView === 'teams' ? (
-        <ul className='group-teams'>
+        <ul className="flex flex-col gap-2">
           {groupTeams.map((team) => (
             <li
               key={team.id}
-              className='teams-item'  
-              style={{backgroundColor: team.color}}
+              className={`rounded-md px-3 py-2 text-sm font-medium ${
+                team.color ? 'text-white' : 'border border-gray-300 bg-white'
+              }`}
+              style={team.color ? { backgroundColor: team.color } : undefined}
             >
               {team.name}
             </li>
-        
           ))}
         </ul>
-        ) : (<ul className="group-games">
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {games.length === 0 && (
+            <li className="text-sm text-gray-500">All games placed</li>
+          )}
           {games.map((game) => (
             <li
               key={game.id}
-              className="games-item"
+              className="cursor-grab rounded-md px-3 py-2 text-sm font-medium text-white active:cursor-grabbing"
               style={{ backgroundColor: game.color }}
               draggable="true"
               onDragStart={(e) =>
@@ -56,7 +66,8 @@ export default function Group({ groups, selectedGroupId, getGroupTeams, listView
               {game.label}
             </li>
           ))}
-        </ul>)}
+        </ul>
+      )}
     </div>
   );
 }
