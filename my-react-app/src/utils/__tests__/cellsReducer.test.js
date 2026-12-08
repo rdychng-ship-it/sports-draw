@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { cellsReducer, initialCells } from './cellsReducer';
-import { buildGameLookup } from './groups';
+import { cellsReducer, initialCells } from '../cellsReducer';
+import { buildGameLookup } from '../groups';
 
 const teams = ['meow', 'woof', 'moo', 'roar'].map((id) => ({ id, name: id }));
 const groups = [{ id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar'] }];

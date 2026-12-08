@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resizeGrid } from './grid';
+import { resizeGrid } from '../grid';
 
 describe('resizeGrid', () => {
   it('creates an empty grid of the given size', () => {

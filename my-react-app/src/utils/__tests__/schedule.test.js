@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { applyDrop, autoApply, hasClash } from './schedule';
-import { buildGameLookup } from './groups';
-import { resizeGrid } from './grid';
+import { applyDrop, autoApply, hasClash } from '../schedule';
+import { buildGameLookup } from '../groups';
+import { resizeGrid } from '../grid';
 
 const teams = ['meow', 'woof', 'moo', 'roar', 'iron', 'bronze'].map((id) => ({ id, name: id }));
 const groups = [

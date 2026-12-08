@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGames, buildGameLookup } from './groups';
+import { createGames, buildGameLookup } from '../groups';
 
 const teams = [
   { id: 'meow', name: 'Meow' },

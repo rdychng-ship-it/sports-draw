@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateName } from "./validation";
+import { validateName } from "../validation";
 const existingNames = ['Meow', 'Woof', 'Moo', 'Roar'];
 
 describe('newItemValidation', () => {
