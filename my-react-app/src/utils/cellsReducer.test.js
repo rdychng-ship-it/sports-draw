@@ -88,4 +88,28 @@ describe('cellsReducer', () => {
     expect(cleared.present[1][1]).toBeNull();
     expect(cellsReducer(cleared, { type: 'undo' }).present[1][1]).toBe('g1-meow-woof');
   });
+
+  it('removeTeam empties every cell with that team, and only those', () => {
+    let state = initialCells(4, 4);
+    state = cellsReducer(state, drop(1, 1, 'g1-meow-woof'));
+    state = cellsReducer(state, drop(2, 1, 'g1-moo-roar'));
+    state = cellsReducer(state, drop(3, 2, 'g1-meow-moo'));
+    const after = cellsReducer(state, { type: 'removeTeam', teamId: 'meow', gamesById });
+    expect(after.present[1][1]).toBeNull();               // Meow vs Woof
+    expect(after.present[3][2]).toBeNull();               // Meow vs Moo
+    expect(after.present[2][1]).toBe('g1-moo-roar');      // untouched
+  });
+
+  it('removeTeam clears undo and redo history', () => {
+    const state = cellsReducer(initialCells(4, 4), drop(1, 1, 'g1-meow-woof'));
+    const after = cellsReducer(state, { type: 'removeTeam', teamId: 'meow', gamesById });
+    expect(after.past).toEqual([]);
+    expect(after.future).toEqual([]);
+  });
+
+  it('removeTeam leaves the grid alone when the team has no games placed', () => {
+    const state = cellsReducer(initialCells(4, 4), drop(1, 1, 'g1-moo-roar'));
+    const after = cellsReducer(state, { type: 'removeTeam', teamId: 'meow', gamesById });
+    expect(after.present).toEqual(state.present);
+  });
 });

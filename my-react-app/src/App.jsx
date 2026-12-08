@@ -94,6 +94,39 @@ export default function Draw() {
     dispatch({type: 'clear', row, col})
   }
 
+  /**
+   * Removes a team: from the team list, from its group, and any of its games from the table.
+   * Asks first when the team has games scheduled. Clears undo history for the table.
+   *
+   * @param {string} teamId - Id of the team to remove
+   */
+  function handleRemoveTeam(teamId) {
+    const team = teamsById[teamId];
+    if (!team) return;
+
+    // How many of this team's games are in the table right now
+    const scheduled = cells.flat().filter((gameId) => {
+      const game = gameId && gamesById[gameId];
+      return game && (game.teamA === teamId || game.teamB === teamId);
+    }).length;
+
+    const message = scheduled > 0
+      ? `Remove ${team.name}? This also removes ${scheduled} scheduled game${scheduled === 1 ? '' : 's'}, and clears undo history.`
+      : `Remove ${team.name}?`;
+    if (!window.confirm(message)) return;
+
+    // Clear its games from the table first, using the lookup from before the removal
+    dispatch({ type: 'removeTeam', teamId, gamesById });
+    setTeams((prev) => prev.filter((t) => t.id !== teamId));
+    setGroups((prev) =>
+      prev.map((group) =>
+        group.teamsId.includes(teamId)
+          ? { ...group, teamsId: group.teamsId.filter((id) => id !== teamId) }
+          : group
+      )
+    );
+  }
+
   function handleAddGroup(n) {
     const newGroup = {
       id: crypto.randomUUID(), 
@@ -158,6 +191,7 @@ export default function Draw() {
             cells={cells} 
             handleAddTeam={handleAddTeam} 
             validate={(name)=>validateName(name, teamNames)}
+            onRemoveTeam={handleRemoveTeam}
           />
         </section>
 

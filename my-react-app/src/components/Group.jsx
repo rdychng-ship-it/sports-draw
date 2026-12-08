@@ -1,5 +1,6 @@
 import { DRAG_TYPE, getGroupTeams } from '../utils/groups';
 import { AddItemButton } from './AddItemButton';
+import RemoveButton from './RemoveButton';
 
 /**
  * Lists the selected group's unplaced games or its teams
@@ -15,9 +16,10 @@ import { AddItemButton } from './AddItemButton';
  * @param {(string|null)[][]} props.cells - The schedule grid of game ids, used to hide placed games
  * @param {(name: string) => void} props.handleAddTeam - Adds a team with this name to the selected group
  * @param {(name: string) => string|null} props.validate - Checks a new team name; returns an error message, or null if it's fine
+ * @param {(teamId: string) => void} props.onRemoveTeam - Removes a team (and its scheduled games)
  * @returns {JSX.Element} A heading and either the team list or the draggable game list
  */
-export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells, handleAddTeam, validate}) {
+export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells, handleAddTeam, validate, onRemoveTeam }) {
   const selectedGroup = groups.find((group) => group.id === selectedGroupId);
 
   // Games already in the table are hidden from the list
@@ -38,10 +40,15 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
           {groupTeams.map((team) => (
             <li
               key={team.id}
-              className={`rounded-md px-3 py-2 text-sm font-medium ${team.color ? 'text-white' : 'border border-gray-300 bg-white'}`}
+              className={`group flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium ${team.color ? 'text-white' : 'border border-gray-300 bg-white'}`}
               style={team.color ? { backgroundColor: team.color } : undefined}
             >
-              {team.name}
+              <span>{team.name}</span>
+              <RemoveButton
+                label={`Remove team ${team.name}`}
+                onRemove={() => onRemoveTeam(team.id)}
+                className={team.color ? 'text-white/80 hover:text-white' : 'text-gray-500 hover:text-gray-800'}
+              />
             </li>
           ))}
         </ul>

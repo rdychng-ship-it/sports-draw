@@ -73,11 +73,28 @@ export function cellsReducer(state, action) {
       };
 
     case 'clear':
+      // Empty one cell; its game goes back to the list. Undoable via commit.
       return commit(
         state,
         state.present.map((rowArr, i) =>
-          rowArr.map((cell, j) => (i === action.row && j ===action.col ? null : cell)))
-      )
+          rowArr.map((cell, j) => (i === action.row && j === action.col ? null : cell))
+        )
+      );
+
+    case 'removeTeam': {
+      // Empty every cell whose game involves the removed team.
+      // action.gamesById is the lookup from BEFORE the removal, so it still knows those games.
+      const involvesTeam = (gameId) => {
+        const game = action.gamesById[gameId];
+        return game && (game.teamA === action.teamId || game.teamB === action.teamId);
+      };
+      const next = state.present.map((rowArr) =>
+        rowArr.map((cell) => (cell && involvesTeam(cell) ? null : cell))
+      );
+      // History is cleared: undo can't bring the team back, so old grids would hold games
+      // for a team that no longer exists.
+      return { past: [], present: next, future: [] };
+    }
 
     default:
       throw new Error(`Unknown cells action: ${action.type}`);

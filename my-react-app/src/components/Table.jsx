@@ -1,6 +1,6 @@
 import { DRAG_TYPE } from '../utils/groups';
 import { timeSlotDuration } from '../utils/time';
-
+import RemoveButton from './RemoveButton';
 /**
  * Renders the schedule table.
  *
@@ -57,21 +57,14 @@ export default function Table({ cells, gamesById, duration, onTeamDrop, onClearC
                     : i === 0 ? `Court ${j}`
                     : j === 0 ? timeSlotDuration(time, (i - 1) * duration)
                     : game ? (
-                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2">
                         <span>{game.label}</span>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${game.label} from the schedule`}
-                          title="Remove from schedule"
-                          className="rounded px-1 leading-none text-white/80 opacity-0 hover:bg-black/20 hover:text-white focus:opacity-100 group-hover:opacity-100"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onClearCell(i, j);
-                          }}
-                        >
-                          ×
-                        </button>
-                      </div>
+                        <RemoveButton
+                          label={`Remove ${game.label} from the schedule`}
+                          onRemove={() => onClearCell(i, j)}
+                          className="text-white/80 hover:text-white"
+                        />
+                        </div>
                     ) 
                     : ''}
                 </td>

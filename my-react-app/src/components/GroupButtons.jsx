@@ -27,7 +27,7 @@ export function GroupButtons({ groups, selectedGroup, onSelectGroup, handleAddGr
           Group {group.name}
         </Button>
       ))}
-      <AddItemButton onAdd={handleAddGroup } validate={validate}></AddItemButton>
+      <AddItemButton onAdd={handleAddGroup} validate={validate}></AddItemButton>
     </div>
   );
 }
