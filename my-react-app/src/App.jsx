@@ -1,11 +1,13 @@
 import { useReducer, useState } from 'react';
 import Group from './components/Group';
 import Table from './components/Table';
+import { GroupButtons, ListViewButtons } from './components/GroupButtons';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
+import Button from './components/Button';
 import { buildGameLookup, buildTeamLookup } from './utils/groups';
 import { cellsReducer, initialCells } from './utils/cellsReducer';
-import { GroupButtons, ListViewButtons } from './components/GroupButtons';
-import Button from './components/Button';
+import { validateName } from './utils/validation';
+
 
 const START_COURTS = 3;
 const ROWS = 10; // 1 header row + 9 time slots
@@ -40,8 +42,8 @@ export default function Draw() {
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [courts, setCourts] = useState(START_COURTS);
   const [timeSlot, setTimeSlot] = useState('40');
-  const [teams] = useState(initial_teams);   // add setTeams back when teams become editable
-  const [groups] = useState(initial_groups); // add setGroups back when groups become editable
+  const [teams, setTeams] = useState(initial_teams);   // add setTeams back when teams become editable
+  const [groups, setGroups] = useState(initial_groups); // add setGroups back when groups become editable
   
   // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
   const teamsById = buildTeamLookup(teams); 
@@ -85,6 +87,35 @@ export default function Draw() {
   function automatic() {
     dispatch({ type: 'autofill', gamesById });
   }
+
+  function handleAddGroup(n) {
+    const newGroup = {
+      id: crypto.randomUUID(), 
+      color:'orange', 
+      name:n, 
+      teamsId:[]
+    }
+    setGroups((prev) => [...prev, newGroup]);
+  }
+
+  function handleAddTeam(n) {
+    const newTeam = {
+      id: crypto.randomUUID(),
+      name: n
+    }
+    setTeams((prev) => [...prev, newTeam])
+
+    setGroups((prev) =>
+      prev.map((group) =>
+        group.id === selectedGroupId
+          ? { ...group, teamsId: [...group.teamsId, newTeam.id] }
+          : group                                                
+      ));
+
+  }
+  const groupNames = groups.map((group) => group.name);
+  const teamNames = teams.map((team) => team.name);
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b border-gray-200 bg-white px-6 py-4">
@@ -99,10 +130,29 @@ export default function Draw() {
             <TimeSlotDuration newDuration={timeSlot} onDurationChange={handleTimeSlotChange} />
           </div>
 
-          <GroupButtons groups={groups} selectedGroup={selectedGroupId} onSelectGroup={handleSelectedGroupId} />
-          <ListViewButtons listView={listView} onToggle={handleListView} />
+          <GroupButtons 
+            groups={groups} 
+            selectedGroup={selectedGroupId} 
+            onSelectGroup={handleSelectedGroupId} 
+            handleAddGroup={handleAddGroup} 
+            validate={(name)=>validateName(name, groupNames)}
+          />
 
-          <Group groups={groups} selectedGroupId={selectedGroupId} listView={listView} gamesById={gamesById} teamsById={teamsById} cells={cells} />
+          <ListViewButtons 
+            listView={listView} 
+            onToggle={handleListView} 
+          />
+
+          <Group 
+            groups={groups} 
+            selectedGroupId={selectedGroupId} 
+            listView={listView} 
+            gamesById={gamesById} 
+            teamsById={teamsById} 
+            cells={cells} 
+            handleAddTeam={handleAddTeam} 
+            validate={(name)=>validateName(name, teamNames)}
+          />
         </section>
 
         {/* Schedule: actions and the grid */}

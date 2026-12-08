@@ -1,4 +1,5 @@
 import { DRAG_TYPE, getGroupTeams } from '../utils/groups';
+import { AddItemButton } from './AddItemButton';
 
 /**
  * Lists the selected group's unplaced games or its teams
@@ -12,9 +13,11 @@ import { DRAG_TYPE, getGroupTeams } from '../utils/groups';
  *   Display-ready games keyed by id
  * @param {Object<string, { id: string, name: string }>} props.teamsById - Teams keyed by id
  * @param {(string|null)[][]} props.cells - The schedule grid of game ids, used to hide placed games
+ * @param {(name: string) => void} props.handleAddTeam - Adds a team with this name to the selected group
+ * @param {(name: string) => string|null} props.validate - Checks a new team name; returns an error message, or null if it's fine
  * @returns {JSX.Element} A heading and either the team list or the draggable game list
  */
-export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells }) {
+export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells, handleAddTeam, validate}) {
   const selectedGroup = groups.find((group) => group.id === selectedGroupId);
 
   // Games already in the table are hidden from the list
@@ -29,21 +32,20 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
       <h2 className="text-lg font-semibold">
         {selectedGroup ? `Group ${selectedGroup.name}` : 'All groups'}
       </h2>
-
+      <div class="h-64 overflow-y-auto">
       {listView === 'teams' ? (
-        <ul className="flex flex-col gap-2">
+        <><ul className="flex flex-col gap-2">
           {groupTeams.map((team) => (
             <li
               key={team.id}
-              className={`rounded-md px-3 py-2 text-sm font-medium ${
-                team.color ? 'text-white' : 'border border-gray-300 bg-white'
-              }`}
+              className={`rounded-md px-3 py-2 text-sm font-medium ${team.color ? 'text-white' : 'border border-gray-300 bg-white'}`}
               style={team.color ? { backgroundColor: team.color } : undefined}
             >
               {team.name}
             </li>
           ))}
         </ul>
+        <AddItemButton onAdd={handleAddTeam} validate={validate}></AddItemButton></>
       ) : (
         <ul className="flex flex-col gap-2">
           {games.length === 0 && (
@@ -68,6 +70,7 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

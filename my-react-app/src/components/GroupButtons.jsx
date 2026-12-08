@@ -1,3 +1,4 @@
+import { AddItemButton } from './AddItemButton';
 import Button from './Button';
 
 /**
@@ -7,9 +8,11 @@ import Button from './Button';
  * @param {{ id: string, name: string, color: string, teamsId: string[] }[]} props.groups - Groups to make buttons for
  * @param {string|null} props.selectedGroup - Id of the selected group, or null for "All"
  * @param {(id: string|null) => void} props.onSelectGroup - Called with the clicked group's id, or null for "All"
+ * @param {(name: string) => void} props.handleAddTeam - Adds a Group with this name to the Group
+ * @param {(name: string) => string|null} props.validate - Checks a new group name; returns an error message, or null if it's fine
  * @returns {JSX.Element} Buttons that choose which group's games are listed
  */
-export function GroupButtons({ groups, selectedGroup, onSelectGroup }) {
+export function GroupButtons({ groups, selectedGroup, onSelectGroup, handleAddGroup, validate}) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button active={selectedGroup === null} onClick={() => onSelectGroup(null)}>
@@ -24,6 +27,7 @@ export function GroupButtons({ groups, selectedGroup, onSelectGroup }) {
           Group {group.name}
         </Button>
       ))}
+      <AddItemButton onAdd={handleAddGroup } validate={validate}></AddItemButton>
     </div>
   );
 }
