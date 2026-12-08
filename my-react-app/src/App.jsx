@@ -37,7 +37,6 @@ export default function Draw() {
   ]
 
   // States
-  
   const [listView, setListView] = useState('games');
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [courts, setCourts] = useState(START_COURTS);
@@ -49,6 +48,9 @@ export default function Draw() {
   const teamsById = buildTeamLookup(teams); 
   const gamesById = buildGameLookup(groups, teams);
 
+    // Variables for Validation
+    const groupNames = groups.map((group) => group.name);
+    const teamNames = teams.map((team) => team.name);
 
 
 
@@ -88,6 +90,10 @@ export default function Draw() {
     dispatch({ type: 'autofill', gamesById });
   }
 
+  function handleClearCell(row, col) {
+    dispatch({type: 'clear', row, col})
+  }
+
   function handleAddGroup(n) {
     const newGroup = {
       id: crypto.randomUUID(), 
@@ -111,10 +117,10 @@ export default function Draw() {
           ? { ...group, teamsId: [...group.teamsId, newTeam.id] }
           : group                                                
       ));
-
   }
-  const groupNames = groups.map((group) => group.name);
-  const teamNames = teams.map((team) => team.name);
+
+  
+
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -166,7 +172,7 @@ export default function Draw() {
               Redo
             </Button>
           </div>
-          <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} />
+          <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} onClearCell={handleClearCell} />
         </section>
       </main>
     </div>

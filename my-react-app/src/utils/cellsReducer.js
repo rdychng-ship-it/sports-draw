@@ -72,6 +72,13 @@ export function cellsReducer(state, action) {
         future: state.future.slice(1),
       };
 
+    case 'clear':
+      return commit(
+        state,
+        state.present.map((rowArr, i) =>
+          rowArr.map((cell, j) => (i === action.row && j ===action.col ? null : cell)))
+      )
+
     default:
       throw new Error(`Unknown cells action: ${action.type}`);
   }

@@ -81,4 +81,11 @@ describe('cellsReducer', () => {
   it('throws on an unknown action', () => {
     expect(() => cellsReducer(initialCells(4, 4), { type: 'autofil' })).toThrow();
   });
+
+  it('clears a cell and can be undone', () => {
+    const placed = cellsReducer(initialCells(4, 4), drop(1, 1, 'g1-meow-woof'));
+    const cleared = cellsReducer(placed, { type: 'clear', row: 1, col: 1 });
+    expect(cleared.present[1][1]).toBeNull();
+    expect(cellsReducer(cleared, { type: 'undo' }).present[1][1]).toBe('g1-meow-woof');
+  });
 });

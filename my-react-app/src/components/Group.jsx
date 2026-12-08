@@ -32,7 +32,7 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
       <h2 className="text-lg font-semibold">
         {selectedGroup ? `Group ${selectedGroup.name}` : 'All groups'}
       </h2>
-      <div class="h-64 overflow-y-auto">
+      <div className="h-64 overflow-y-auto">
       {listView === 'teams' ? (
         <><ul className="flex flex-col gap-2">
           {groupTeams.map((team) => (

@@ -10,9 +10,10 @@ import { timeSlotDuration } from '../utils/time';
  *   Display-ready games keyed by id, used for each cell's label and colour
  * @param {(row: number, col: number, gameId: string, r_origin: number|null, c_origin: number|null) => void} props.onTeamDrop
  *   Called when a game is dropped on a cell
+ * @param {(row: number, col: number) => void} props.onClearCell - Empties a cell, sending its game back to the list
  * @returns {JSX.Element} The schedule table with court and time labels, where games can be dropped, moved and colour-coded by group
  */
-export default function Table({ cells, gamesById, duration, onTeamDrop }) {
+export default function Table({ cells, gamesById, duration, onTeamDrop, onClearCell }) {
   let time = '8:00';
 
   return (
@@ -27,7 +28,7 @@ export default function Table({ cells, gamesById, duration, onTeamDrop }) {
               return (
                 <td
                   key={j}
-                  className={`border border-gray-300 px-3 py-2 text-center ${
+                  className={`group border border-gray-300 px-3 py-2 text-center ${
                     isLabel ? 'bg-gray-100 font-semibold text-gray-700' : ''
                   } ${game ? 'cursor-grab font-medium text-white active:cursor-grabbing' : ''}`}
                   style={game ? { backgroundColor: game.color } : undefined}
@@ -55,7 +56,24 @@ export default function Table({ cells, gamesById, duration, onTeamDrop }) {
                   {i === 0 && j === 0 ? 'Time'
                     : i === 0 ? `Court ${j}`
                     : j === 0 ? timeSlotDuration(time, (i - 1) * duration)
-                    : game?.label ?? ''}
+                    : game ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <span>{game.label}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${game.label} from the schedule`}
+                          title="Remove from schedule"
+                          className="rounded px-1 leading-none text-white/80 opacity-0 hover:bg-black/20 hover:text-white focus:opacity-100 group-hover:opacity-100"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onClearCell(i, j);
+                          }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ) 
+                    : ''}
                 </td>
               );
             })}
