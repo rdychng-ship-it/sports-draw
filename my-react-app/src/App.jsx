@@ -1,5 +1,5 @@
 import { useReducer, useState } from 'react';
-import Group from './components/Group';
+import ListView from './components/ListView';
 import Table from './components/Table';
 import { GroupButtons, ListViewButtons } from './components/GroupButtons';
 import {CourtSize, TimeSlotDuration} from './components/UserInputs';
@@ -152,6 +152,14 @@ export default function Draw() {
       ));
   }
 
+  function handleEditTeam(teamId, name) {
+    setTeams((prev) => 
+      prev.map((team) =>
+        team.id === teamId ? {... team, name}
+        : team));
+
+  }
+
   
 
 
@@ -182,7 +190,7 @@ export default function Draw() {
             onToggle={handleListView} 
           />
 
-          <Group 
+          <ListView
             groups={groups} 
             selectedGroupId={selectedGroupId} 
             listView={listView} 
@@ -190,8 +198,11 @@ export default function Draw() {
             teamsById={teamsById} 
             cells={cells} 
             handleAddTeam={handleAddTeam} 
-            validate={(name)=>validateName(name, teamNames)}
+            handleEditTeam={handleEditTeam}
             onRemoveTeam={handleRemoveTeam}
+            validate={(name, prevName) =>
+              validateName(name, teamNames.filter((existing) => existing !== prevName))
+            }
           />
         </section>
 

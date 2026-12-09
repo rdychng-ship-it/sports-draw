@@ -1,6 +1,7 @@
 import { DRAG_TYPE, getGroupTeams } from '../utils/groups';
-import { AddItemButton } from './AddItemButton';
+import InLineEdit from './InlineEdit';
 import RemoveButton from './RemoveButton';
+import { Pencil } from 'lucide-react';
 
 /**
  * Lists the selected group's unplaced games or its teams
@@ -19,7 +20,7 @@ import RemoveButton from './RemoveButton';
  * @param {(teamId: string) => void} props.onRemoveTeam - Removes a team (and its scheduled games)
  * @returns {JSX.Element} A heading and either the team list or the draggable game list
  */
-export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells, handleAddTeam, validate, onRemoveTeam }) {
+export default function Group({ groups, selectedGroupId, listView, gamesById, teamsById, cells, handleAddTeam, handleEditTeam, validate, onRemoveTeam }) {
   const selectedGroup = groups.find((group) => group.id === selectedGroupId);
 
   // Games already in the table are hidden from the list
@@ -43,7 +44,14 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
               className={`group flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium ${team.color ? 'text-white' : 'border border-gray-300 bg-white'}`}
               style={team.color ? { backgroundColor: team.color } : undefined}
             >
-              <span>{team.name}</span>
+              
+              <InLineEdit 
+                action={(name) => handleEditTeam(team.id, name)} 
+                validate={validate} 
+                value={<Pencil className="size-3" aria-hidden="true" />}
+                initialValue={team.name}
+                >
+              </InLineEdit>
               <RemoveButton
                 label={`Remove team ${team.name}`}
                 onRemove={() => onRemoveTeam(team.id)}
@@ -52,7 +60,7 @@ export default function Group({ groups, selectedGroupId, listView, gamesById, te
             </li>
           ))}
         </ul>
-        <AddItemButton onAdd={handleAddTeam} validate={validate}></AddItemButton></>
+        <InLineEdit action={handleAddTeam} validate={validate}></InLineEdit></>
       ) : (
         <ul className="flex flex-col gap-2">
           {games.length === 0 && (

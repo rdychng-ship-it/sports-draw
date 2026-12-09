@@ -12,7 +12,7 @@
  */
 export function validateName(name, existingNames, maxLength = 20) {
     const trimmed = name.trim();
-  
+    
     if (trimmed === '') return "Name can't be empty";
     if (trimmed.length > maxLength) return `Name must be ${maxLength} characters or fewer`;
   

@@ -1,4 +1,4 @@
-import { AddItemButton } from './AddItemButton';
+import InLineEdit from './InlineEdit';
 import Button from './Button';
 
 /**
@@ -20,6 +20,7 @@ export function GroupButtons({ groups, selectedGroup, onSelectGroup, handleAddGr
       </Button>
       {groups.map((group) => (
         <Button
+          className="group"
           key={group.id}
           active={selectedGroup === group.id}
           onClick={() => onSelectGroup(group.id)}
@@ -27,7 +28,7 @@ export function GroupButtons({ groups, selectedGroup, onSelectGroup, handleAddGr
           Group {group.name}
         </Button>
       ))}
-      <AddItemButton onAdd={handleAddGroup} validate={validate}></AddItemButton>
+      <InLineEdit action={handleAddGroup} validate={validate}></InLineEdit>
     </div>
   );
 }
