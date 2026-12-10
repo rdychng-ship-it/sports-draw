@@ -9,7 +9,7 @@ import Button from './Button';
  * @param {(name: string) => void} props.onAdd - Called with the trimmed name once it passes validation
  * @param {string} [props.placeholder='name'] - Placeholder text for the box
  * @param {string} prop.value - Symbol to display on the button
- * @param {string} prop.initialValue - Text to be displayed inside the text box
+ * @param {string} prop.initialValue - Text to be displayed inside the text box 
  * @param {(name: string) => string|null} [props.validate] - Returns an error message, or null if the name is fine
  * @returns {JSX.Element} The "+" button, or the text box while editing
  */

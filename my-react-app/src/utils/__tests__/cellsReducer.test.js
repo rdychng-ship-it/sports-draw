@@ -112,4 +112,27 @@ describe('cellsReducer', () => {
     const after = cellsReducer(state, { type: 'removeTeam', teamId: 'meow', gamesById });
     expect(after.present).toEqual(state.present);
   });
+
+  it('clearAll empties every cell', () => {
+    let state = cellsReducer(initialCells(4, 4), drop(1, 1, 'g1-meow-woof'));
+    state = cellsReducer(state, drop(2, 2, 'g1-moo-roar'));
+    const cleared = cellsReducer(state, { type: 'clearAll' });
+    expect(cleared.present.flat().every((cell) => cell === null)).toBe(true);
+  });
+
+  it('clearAll keeps the grid the same size', () => {
+    const state = cellsReducer(initialCells(4, 5), drop(1, 1, 'g1-meow-woof'));
+    const cleared = cellsReducer(state, { type: 'clearAll' });
+    expect(cleared.present).toHaveLength(4);
+    expect(cleared.present.every((row) => row.length === 5)).toBe(true);
+  });
+
+  it('clearAll can be undone in one step', () => {
+    let state = cellsReducer(initialCells(4, 4), drop(1, 1, 'g1-meow-woof'));
+    state = cellsReducer(state, drop(2, 2, 'g1-moo-roar'));
+    const restored = cellsReducer(cellsReducer(state, { type: 'clearAll' }), { type: 'undo' });
+    expect(restored.present).toBe(state.present);
+  });
+
+
 });

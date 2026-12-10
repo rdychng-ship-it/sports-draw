@@ -216,6 +216,10 @@ export default function Draw() {
             <Button onClick={() => dispatch({ type: 'redo' })} disabled={history.future.length === 0}>
               Redo
             </Button>
+
+            <Button onClick={() => dispatch({ type: 'clearAll' })} disabled={cells.flat().every((cell) => cell === null)}>
+              Clear
+            </Button>
           </div>
           <Table cells={cells} gamesById={gamesById} duration={timeSlot} onTeamDrop={handleDrop} onClearCell={handleClearCell} />
         </section>

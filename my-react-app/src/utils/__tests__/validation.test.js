@@ -38,4 +38,5 @@ describe('newItemValidation', () => {
     it('Accepts custom lenght input', () => {
         expect(validateName('a'.repeat(30), existingNames, 30)).toBeNull;
     });
+
 });

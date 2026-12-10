@@ -96,6 +96,13 @@ export function cellsReducer(state, action) {
       return { past: [], present: next, future: [] };
     }
 
+    case 'clearAll': {
+      return commit(
+        state,
+        state.present.map((rowArr) => rowArr.map(() => null))
+      )
+    }
+
     default:
       throw new Error(`Unknown cells action: ${action.type}`);
   }
