@@ -68,7 +68,7 @@ export default function Draw() {
   const cells = history.present;
 
   useEffect(() => {
-    saveStorage({teams, groups, cells, courts, slotLength});
+    saveStorage({teams, groups, cells, courts, slotLength: timeSlot});
     console.log('save');
   })
 
