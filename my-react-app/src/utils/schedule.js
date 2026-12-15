@@ -93,3 +93,18 @@ export function autoApply(grid, gamesById) {
   }
   return working;
 }
+
+/**
+ * Counts how many of a team's games are currently placed in the grid.
+ *
+ * @param {(string|null)[][]} grid - The schedule grid of game ids
+ * @param {Object} gamesById - Lookup of game id → game ({ teamA, teamB, ... })
+ * @param {string} teamId - The team to count games for
+ * @returns {number} How many placed games include that team
+ */
+export function countTeamGames(grid, gamesById, teamId) {
+  return grid.flat().filter((gameId) => {
+    const game = gameId && gamesById[gameId];
+    return game && (game.teamA === teamId || game.teamB === teamId);
+  }).length;
+}

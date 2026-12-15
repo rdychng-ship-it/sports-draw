@@ -20,7 +20,6 @@ export function GroupButtons({ groups, selectedGroup, onSelectGroup, handleAddGr
       </Button>
       {groups.map((group) => (
         <Button
-          className="group"
           key={group.id}
           active={selectedGroup === group.id}
           onClick={() => onSelectGroup(group.id)}

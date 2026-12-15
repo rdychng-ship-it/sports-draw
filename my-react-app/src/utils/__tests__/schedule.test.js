@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyDrop, autoApply, hasClash } from '../schedule';
+import { applyDrop, autoApply, countTeamGames, hasClash } from '../schedule';
 import { buildGameLookup } from '../groups';
 import { resizeGrid } from '../grid';
 
@@ -196,5 +196,25 @@ describe('autoApply', () => {
   it('does nothing when every game is already placed', () => {
     const full = autoApply(roomyGrid(), gamesById);
     expect(autoApply(full, gamesById)).toEqual(full);
+  });
+});
+
+describe('countTeamGames', () => {
+  it('is 0 for an empty grid', () => {
+    expect(countTeamGames(emptyGrid(), gamesById, 'meow')).toBe(0);
+  });
+
+  it('counts games where the team is either side', () => {
+    const grid = place(emptyGrid(), [1, 1, MEOW_WOOF], [2, 1, WOOF_MOO], [3, 1, MOO_ROAR]);
+    expect(countTeamGames(grid, gamesById, 'woof')).toBe(2);
+    expect(countTeamGames(grid, gamesById, 'moo')).toBe(2);
+    expect(countTeamGames(grid, gamesById, 'meow')).toBe(1);
+  });
+
+  it('ignores other teams and unknown game ids', () => {
+    const grid = place(emptyGrid(), [1, 1, IRON_BRONZE]);
+    grid[2][2] = 'no-such-game';
+    expect(countTeamGames(grid, gamesById, 'meow')).toBe(0);
+    expect(countTeamGames(grid, gamesById, 'iron')).toBe(1);
   });
 });
