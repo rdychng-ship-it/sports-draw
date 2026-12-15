@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import ListView from './components/ListView';
 import Table from './components/Table';
 import { GroupButtons, ListViewButtons } from './components/GroupButtons';
@@ -7,6 +7,7 @@ import Button from './components/Button';
 import { buildGameLookup, buildTeamLookup } from './utils/groups';
 import { cellsReducer, initialCells } from './utils/cellsReducer';
 import { validateName } from './utils/validation';
+import { loadStorage, saveStorage } from './utils/storage';
 
 
 const START_COURTS = 3;
@@ -19,7 +20,6 @@ const ROWS = 10; // 1 header row + 9 time slots
  * @returns {JSX.Element} The page header, court input, list of unplaced games and schedule table
  */
 export default function Draw() {
-
 
   const initial_teams = [
     {id: 'meow', name: 'Meow'},
@@ -36,33 +36,41 @@ export default function Draw() {
     {id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze', 'silver', 'copper']}
   ]
 
+
+
+  const [saved] = useState(() => loadStorage());
+  console.log(saved);
   // States
   const [listView, setListView] = useState('games');
   const [selectedGroupId, setSelectedGroupId] = useState(null);
-  const [courts, setCourts] = useState(START_COURTS);
-  const [timeSlot, setTimeSlot] = useState('40');
-  const [teams, setTeams] = useState(initial_teams);   // add setTeams back when teams become editable
-  const [groups, setGroups] = useState(initial_groups); // add setGroups back when groups become editable
+  const [teams, setTeams] = useState(() => saved?.teams ?? initial_teams);
+  const [groups, setGroups] = useState(() => saved?.groups ?? initial_groups);
+  const [courts, setCourts] = useState(() => saved?.courts ?? START_COURTS);
+  const [timeSlot, setTimeSlot] = useState(() => saved?.slotLength ?? 40);
   
   // Display-ready games keyed by id, rebuilt each render from groups and teams (not state)
   const teamsById = buildTeamLookup(teams); 
   const gamesById = buildGameLookup(groups, teams);
 
     // Variables for Validation
-    const groupNames = groups.map((group) => group.name);
-    const teamNames = teams.map((team) => team.name);
+  const groupNames = groups.map((group) => group.name);
+  const teamNames = teams.map((team) => team.name);
 
 
 
   // Grid plus undo/redo history ({ past, present, future }), updated only via dispatch
-  const [history, dispatch] = useReducer (
-    cellsReducer,
-    null,
-    () => initialCells(ROWS, START_COURTS + 1)
+  const [history, dispatch] = useReducer ( cellsReducer, null, () => 
+    saved?.cells
+    ? { past: [], present: saved.cells, future: [] }
+    : initialCells(ROWS, START_COURTS + 1)
   );
 
   const cells = history.present;
 
+  useEffect(() => {
+    saveStorage({teams, groups, cells, courts, slotLength});
+    console.log('save');
+  })
 
   // Handles user Inputs
   function handleCourtsChange(n) {
