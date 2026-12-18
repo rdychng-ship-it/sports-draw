@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { initial_teams, initial_groups } from '../utils/constants';
+import { initial_teams, initial_groups, GROUP_COLORS } from '../utils/constants';
 import { validateName } from '../utils/validation';
 
 /**
@@ -61,13 +61,48 @@ export function useTeamsAndGroups(saved) {
   }
 
   /**
-   * Adds a new, empty group.
+   * Adds a new, empty group with the next free letter as its name (A, B, C…)
+   * and the first colour no other group is using.
    *
-   * @param {string} name - The new group's name
+   * @returns {string} The new group's id, so it can be opened for editing
    */
-  function addGroup(name) {
-    const newGroup = { id: crypto.randomUUID(), name, color: 'orange', teamsId: [] };
+  function addGroup() {
+    const usedNames = groups.map((group) => group.name.toLowerCase());
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const name =
+      letters.find((letter) => !usedNames.includes(letter.toLowerCase())) ?? `Group ${groups.length + 1}`;
+
+    const usedColors = groups.map((group) => group.color);
+    const color = GROUP_COLORS.find((c) => !usedColors.includes(c)) ?? GROUP_COLORS[0];
+
+    const newGroup = { id: crypto.randomUUID(), name, color, teamsId: [] };
     setGroups((prev) => [...prev, newGroup]);
+    return newGroup.id;
+  }
+
+  /**
+   * Changes a group's name and/or colour.
+   *
+   * @param {string} groupId - Id of the group to change
+   * @param {{ name?: string, color?: string }} changes - The new values
+   */
+  function updateGroup(groupId, changes) {
+    setGroups((prev) =>
+      prev.map((group) => (group.id === groupId ? { ...group, ...changes } : group))
+    );
+  }
+
+  /**
+   * Removes a group and all of its teams.
+   * Does not touch the schedule grid: App also clears the group's games for that.
+   *
+   * @param {string} groupId - Id of the group to remove
+   */
+  function removeGroup(groupId) {
+    const group = groups.find((g) => g.id === groupId);
+    if (!group) return;
+    setTeams((prev) => prev.filter((team) => !group.teamsId.includes(team.id)));
+    setGroups((prev) => prev.filter((g) => g.id !== groupId));
   }
 
   /**
@@ -84,13 +119,16 @@ export function useTeamsAndGroups(saved) {
   }
 
   /**
-   * Checks a new group name.
+   * Checks a group name. When renaming, pass the group's current name so it isn't
+   * counted as a duplicate of itself.
    *
    * @param {string} name - The typed name
+   * @param {string} [prevName] - The group's current name, when renaming
    * @returns {string|null} An error message, or null if the name is fine
    */
-  function validateGroupName(name) {
-    return validateName(name, groups.map((group) => group.name));
+  function validateGroupName(name, prevName) {
+    const otherNames = groups.map((group) => group.name).filter((existing) => existing !== prevName);
+    return validateName(name, otherNames);
   }
 
   return {
@@ -100,6 +138,8 @@ export function useTeamsAndGroups(saved) {
     renameTeam,
     removeTeam,
     addGroup,
+    updateGroup,
+    removeGroup,
     validateTeamName,
     validateGroupName,
   };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyDrop, autoApply, countTeamGames, hasClash } from '../schedule';
+import { applyDrop, autoApply, countGroupGames, countTeamGames, hasClash } from '../schedule';
 import { buildGameLookup } from '../groups';
 import { resizeGrid } from '../grid';
 
@@ -216,5 +216,23 @@ describe('countTeamGames', () => {
     grid[2][2] = 'no-such-game';
     expect(countTeamGames(grid, gamesById, 'meow')).toBe(0);
     expect(countTeamGames(grid, gamesById, 'iron')).toBe(1);
+  });
+});
+
+describe('countGroupGames', () => {
+  it('is 0 for an empty grid', () => {
+    expect(countGroupGames(emptyGrid(), gamesById, 'g1')).toBe(0);
+  });
+
+  it('counts only the placed games of that group', () => {
+    const grid = place(emptyGrid(), [1, 1, MEOW_WOOF], [1, 2, IRON_BRONZE], [2, 1, MOO_ROAR]);
+    expect(countGroupGames(grid, gamesById, 'g1')).toBe(2);
+    expect(countGroupGames(grid, gamesById, 'g2')).toBe(1);
+  });
+
+  it('ignores unknown game ids', () => {
+    const grid = emptyGrid();
+    grid[1][1] = 'no-such-game';
+    expect(countGroupGames(grid, gamesById, 'g1')).toBe(0);
   });
 });

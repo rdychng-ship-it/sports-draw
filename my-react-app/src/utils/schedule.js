@@ -108,3 +108,15 @@ export function countTeamGames(grid, gamesById, teamId) {
     return game && (game.teamA === teamId || game.teamB === teamId);
   }).length;
 }
+
+/**
+ * Counts how many of a group's games are currently placed in the grid.
+ *
+ * @param {(string|null)[][]} grid - The schedule grid of game ids
+ * @param {Object} gamesById - Lookup of game id → game ({ groupId, ... })
+ * @param {string} groupId - The group to count games for
+ * @returns {number} How many placed games belong to that group
+ */
+export function countGroupGames(grid, gamesById, groupId) {
+  return grid.flat().filter((gameId) => gameId && gamesById[gameId]?.groupId === groupId).length;
+}

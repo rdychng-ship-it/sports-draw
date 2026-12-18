@@ -18,6 +18,8 @@ import { CourtSize, TimeSlotDuration } from './UserInputs';
  * @param {'games'|'teams'} props.listView - Which list is shown
  * @param {(view: 'games'|'teams') => void} props.onListViewChange - Called when the view is toggled
  * @param {(teamId: string) => void} props.onRemoveTeam - Removes a team (after asking)
+ * @param {(groupId: string) => void} props.onEditGroup - Opens the edit panel for a group
+ * @param {() => void} props.onAddGroup - Creates a new group and opens it for editing
  * @returns {JSX.Element} The sidebar section
  */
 export default function Sidebar({
@@ -32,6 +34,8 @@ export default function Sidebar({
   listView,
   onListViewChange,
   onRemoveTeam,
+  onEditGroup,
+  onAddGroup,
 }) {
   return (
     <section className="flex flex-col gap-4">
@@ -44,8 +48,8 @@ export default function Sidebar({
         groups={roster.groups}
         selectedGroup={selectedGroupId}
         onSelectGroup={onSelectGroup}
-        handleAddGroup={roster.addGroup}
-        validate={roster.validateGroupName}
+        onAddGroup={onAddGroup}
+        onEditGroup={onEditGroup}
       />
 
       <ListViewButtons listView={listView} onToggle={onListViewChange} />

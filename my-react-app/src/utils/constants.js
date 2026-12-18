@@ -16,3 +16,6 @@ export const initial_groups = [
     {id: 'g1', name: 'A', color: 'red', teamsId: ['meow', 'woof', 'moo', 'roar']},
     {id: 'g2', name: 'B', color: 'blue', teamsId: ['iron', 'bronze', 'silver', 'copper']}
 ]
+
+// Colours a group can use. Game and team text is white, so these are all dark enough to read on.
+export const GROUP_COLORS = ['red', 'blue', 'green', 'orange', 'purple', 'teal', 'deeppink', 'sienna'];

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import Table from './components/Table';
 import Sidebar from './components/Sidebar';
 import ScheduleToolbar from './components/ScheduleToolbar';
+import GroupEditDialog from './components/GroupEditDialog';
 import { buildGameLookup, buildTeamLookup } from './utils/groups';
-import { countTeamGames } from './utils/schedule';
+import { countGroupGames, countTeamGames } from './utils/schedule';
 import { loadStorage } from './utils/storage';
 import { useSchedule } from './hooks/useSchedule';
 import { useTeamsAndGroups } from './hooks/useTeamsAndGroups';
@@ -23,6 +24,8 @@ export default function Draw() {
   const [listView, setListView] = useState('games');
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [timeSlot, setTimeSlot] = useState(() => saved?.slotLength ?? 40);
+  const [editingGroupId, setEditingGroupId] = useState(null); // group shown in the edit panel, or null
+  const [newGroupId, setNewGroupId] = useState(null); // group made with "+" that hasn't been saved yet
 
   const roster = useTeamsAndGroups(saved);
 
@@ -61,6 +64,49 @@ export default function Draw() {
     roster.removeTeam(teamId);
   }
 
+  /**
+   * Deletes a group, its teams and any of their games in the table.
+   * Asks first, saying how many teams and scheduled games will go.
+   *
+   * @param {string} groupId - Id of the group to delete
+   */
+  function handleDeleteGroup(groupId) {
+    const group = roster.groups.find((g) => g.id === groupId);
+    if (!group) return;
+
+    const teamCount = group.teamsId.length;
+    const scheduled = countGroupGames(schedule.cells, gamesById, groupId);
+    let message = `Delete group ${group.name}`;
+    if (teamCount > 0) message += ` and its ${teamCount} team${teamCount === 1 ? '' : 's'}`;
+    message += '?';
+    if (scheduled > 0) {
+      message += ` This also removes ${scheduled} scheduled game${scheduled === 1 ? '' : 's'}, and clears undo history.`;
+    }
+    if (!window.confirm(message)) return;
+
+    // Clear the games first, while gamesById still knows them
+    group.teamsId.forEach((teamId) => schedule.removeTeam(teamId));
+    roster.removeGroup(groupId);
+    setEditingGroupId(null);
+    if (selectedGroupId === groupId) setSelectedGroupId(null);
+  }
+
+  // "+": make a group straight away so teams can be added to it, then open the panel
+  function handleAddGroup() {
+    const id = roster.addGroup();
+    setNewGroupId(id);
+    setEditingGroupId(id);
+  }
+
+  // The panel closed: a new group that was never saved is thrown away (with any teams added to it)
+  function handleCloseGroupPanel() {
+    if (editingGroupId === newGroupId) roster.removeGroup(newGroupId);
+    setNewGroupId(null);
+    setEditingGroupId(null);
+  }
+
+  const editingGroup = roster.groups.find((g) => g.id === editingGroupId);
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b border-gray-200 bg-white px-6 py-4">
@@ -80,6 +126,8 @@ export default function Draw() {
           listView={listView}
           onListViewChange={setListView}
           onRemoveTeam={handleRemoveTeam}
+          onEditGroup={setEditingGroupId}
+          onAddGroup={handleAddGroup}
         />
 
         {/* Schedule: actions and the grid */}
@@ -94,6 +142,25 @@ export default function Draw() {
           />
         </section>
       </main>
+
+      {editingGroup && (
+        <GroupEditDialog
+          key={editingGroup.id} // a different group starts with a fresh draft
+          group={editingGroup}
+          teamsById={teamsById}
+          validateGroupName={roster.validateGroupName}
+          validateTeamName={roster.validateTeamName}
+          isNew={editingGroup.id === newGroupId}
+          onSave={(changes) => {
+            roster.updateGroup(editingGroup.id, changes);
+            setNewGroupId(null); // saved, so keep it when the panel closes
+          }}
+          onAddTeam={(name) => roster.addTeam(name, editingGroup.id)}
+          onRemoveTeam={handleRemoveTeam}
+          onDelete={() => handleDeleteGroup(editingGroup.id)}
+          onClose={handleCloseGroupPanel}
+        />
+      )}
     </div>
   );
 }
